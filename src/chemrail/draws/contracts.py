@@ -39,6 +39,12 @@ class Stroke:
 
 
 def strokes(formula, volume, readings):
+    """Split one whole dose into exact integer per-head amounts.
+
+    The dose is always measured against the actual accumulated readings, so a
+    dial swap that left a reading between two marks only changes where the next
+    stroke starts, never how much material is taken.
+    """
     proposals = []
     for socket, part in enumerate(formula.parts):
         quantity = volume * part.share
@@ -47,10 +53,16 @@ def strokes(formula, volume, readings):
                 'part-volume',
                 f'head {socket} would need a non-integral amount for this volume',
             )
+        amount = quantity.numerator
+        if amount <= 0:
+            raise LabFault(
+                'part-volume',
+                f'head {socket} would move no material for this volume',
+            )
         proposals.append(Stroke(
             socket=socket,
             stock=part.stock,
-            amount=quantity.numerator,
+            amount=amount,
             start=readings[socket],
         ))
     return proposals

@@ -8,8 +8,12 @@ from .contracts import Draw, strokes
 
 
 def validate_stop(stroke, dial):
-    if not dial.aligned(stroke.amount):
-        raise LabFault('detent', f'head {stroke.socket} cannot meter the requested increment')
+    # The used head must come to rest on a legal mark of the current dial.
+    # A dial swap may leave the start reading between two marks, in which case
+    # the recipe's fixed integer amount may or may not reach a mark; if it does
+    # not the whole request is refused without touching stock or readings.
+    if not dial.aligned(stroke.stop):
+        raise LabFault('detent', f'head {stroke.socket} cannot stop on a current dial mark')
 
 
 def dispense(db, data):

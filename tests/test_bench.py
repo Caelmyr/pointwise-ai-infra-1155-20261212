@@ -30,13 +30,22 @@ class TestBench(LabCase):
         self.fails('input', 'reindex', version=1, dials=[DIALS[0], DIALS[0]])
         self.fails('input', 'reindex', version=1, dials=[{'socket': 0, 'tick': 0}, DIALS[1]])
 
-    def test_manual_index_requires_halted_unused_meter(self):
+    def test_reindex_between_deliveries_keeps_real_readings(self):
         self.calibrated()
         self.plan()
-        self.draw()
-        self.fails('conflict', 'reindex', version=0, dials=DIALS)
-        self.assertEqual(self.call('meter')['positions'], [3, 3])
-        self.assertEqual(self.call('meter')['version'], 0)
+        self.draw('before', 6)
+        current = self.call('reindex', version=0, dials=DIALS)
+        self.assertEqual(current['version'], 1)
+        self.assertEqual(current['positions'], [3, 3])
+        self.assertEqual(current['at_mark'], [False, True])
+        self.assertEqual(current['dials'], DIALS)
+        continued = self.call('dispense', plan='fixed', request='after', volume=6)
+        self.assertEqual(continued['dial_version'], 1)
+        self.assertEqual(
+            [(item['start'], item['stop']) for item in continued['strokes']],
+            [(3, 6), (3, 6)],
+        )
+        self.assertTrue(self.call('verify')['ok'])
 
     def test_station_tick_checks_each_used_socket(self):
         self.calibrated()

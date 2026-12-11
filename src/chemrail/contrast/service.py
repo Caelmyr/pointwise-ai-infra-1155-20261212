@@ -3,7 +3,7 @@ from ..sampling.api import selected, tray
 from ..stock.contracts import tag
 from ..stock.service import locate
 from .contracts import Signal
-from .protocol import calibrate, mixture
+from .protocol import calibrate, candidates, mixture
 
 
 def centers(db, lab, group=None):
@@ -44,6 +44,17 @@ def verify_target(db, lab, parts, target):
     if actual != target:
         raise LabFault('profile', 'recipe does not produce the declared two-channel reference')
     return actual
+
+
+def auto_parts(db, lab, target):
+    """Choose the priority recipe from sealed, active calibration evidence."""
+    matches = candidates(target, centers(db, lab))
+    if not matches:
+        raise LabFault('profile', 'no one- or two-cartridge recipe reaches the declared reference')
+    return tuple(
+        (stock, share)
+        for stock, share in matches[0].parts()
+    )
 
 
 def project(db, data):

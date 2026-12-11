@@ -47,5 +47,11 @@ class Signal:
             second=self.second + other.second,
         )
 
+    def __sub__(self, other):
+        return Signal(
+            first=self.first - other.first,
+            second=self.second - other.second,
+        )
+
 
 ZERO = Signal(Fraction(0), Fraction(0))

@@ -36,12 +36,15 @@ class Formula:
     parts: tuple
 
     @classmethod
-    def from_body(cls, lab, data):
-        rows = checked_list(required(data, 'parts'), 'parts', 1, 2)
-        parts = tuple(Part.from_body(row) for row in rows)
+    def from_body(cls, lab, data, manual=True):
+        if manual:
+            rows = checked_list(required(data, 'parts'), 'parts', 1, 2)
+            parts = tuple(Part.from_body(row) for row in rows)
+        else:
+            parts = ()
         if len({part.stock for part in parts}) != len(parts):
             raise LabFault('input', 'recipe sockets require distinct cartridges')
-        if sum(part.share for part in parts) != 1:
+        if manual and sum(part.share for part in parts) != 1:
             raise LabFault('input', 'recipe shares must sum to one')
         return cls(
             lab,

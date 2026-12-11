@@ -23,9 +23,7 @@ def demonstration(db, lab):
         {'witness': 'wB', 'revision': 0, 'stock': 'B', 'first': 4, 'second': 4, 'weight': 1},
     ])
     call('seal')
-    plan = call('prepare', plan='control', target={'first': 2, 'second': 2}, parts=[
-        {'stock': 'A', 'share': '1/2'}, {'stock': 'B', 'share': '1/2'},
-    ])
+    plan = call('prepare', plan='control', target={'first': 2, 'second': 2})
     drops = [call('dispense', plan='control', request=f'draw{i}', volume=6) for i in range(2)]
     return {
         'panel': call('panel'),

@@ -4,9 +4,13 @@ from . import api
 from .contracts import Dials
 
 
-def permit_reindex(positions):
-    if any(positions):
-        raise LabFault('conflict', 'manual reindex requires unused metering heads')
+def permit_reindex(readings):
+    # Physical stop marks may be replaced between deliveries.  The real
+    # accumulated readings must survive the swap; a reading that is no longer
+    # on a mark of the new dial is legal and simply becomes an off-mark start
+    # for the next delivery.
+    if len(readings) != 2 or any(reading < 0 for reading in readings):
+        raise LabFault('damaged', 'both physical readings must be nonnegative')
 
 
 def display(db, data):
