@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "23551:23551"
+    volumes:
+      - counter:/counter
+volumes:
+  counter:

@@ -1,0 +1,10 @@
+[project]
+name = "chemrail"
+version = "0.1.0"
+description = "双通道试液配制和计量台"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
